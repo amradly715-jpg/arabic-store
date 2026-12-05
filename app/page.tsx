@@ -3,12 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
-// إعداد الاتصال بقاعدة البيانات
 const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sZPsnKNTqA9vkQBKnK00ig_JVDVccWO';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// كلمة مرور لوحة التحكم (يمكنك تغييرها كما تحب)
 const ADMIN_PASSWORD = 'admin123';
 
 export default function ArabicStoreApp() {
@@ -18,12 +16,10 @@ export default function ArabicStoreApp() {
   const [cart, setCart] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // حالات لوحة التحكم
   const [isAdminAuth, setIsAdminAuth] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [adminTab, setAdminTab] = useState<'products' | 'orders'>('products');
 
-  // نموذج إضافة/تعديل منتج
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -34,7 +30,6 @@ export default function ArabicStoreApp() {
   const [imageUrl, setImageUrl] = useState('');
   const [savingProduct, setSavingProduct] = useState(false);
 
-  // نموذج إتمام الطلب (الدفع عند الاستلام)
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
@@ -42,7 +37,6 @@ export default function ArabicStoreApp() {
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
 
-  // تحميل السلة والمنتجات عند فتح التطبيق
   useEffect(() => {
     const savedCart = localStorage.getItem('arabic_store_cart');
     if (savedCart) setCart(JSON.parse(savedCart));
@@ -68,7 +62,6 @@ export default function ArabicStoreApp() {
     if (data) setOrders(data);
   }
 
-  // وظائف السلة
   const addToCart = (product: any) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
@@ -100,7 +93,6 @@ export default function ArabicStoreApp() {
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  // إتمام الطلب والدفع عند الاستلام
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
@@ -123,7 +115,6 @@ export default function ArabicStoreApp() {
 
       await supabase.from('order_items').insert(itemsToInsert);
 
-      // خصم الكمية من المخزون تلقائياً
       for (const item of cart) {
         await supabase.rpc('decrement_stock', { row_id: item.id, count: item.quantity });
       }
@@ -137,7 +128,6 @@ export default function ArabicStoreApp() {
     setSubmittingOrder(false);
   };
 
-  // وظائف لوحة التحكم (إضافة / تعديل / حذف منتج)
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProduct(true);
@@ -209,7 +199,6 @@ export default function ArabicStoreApp() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-gray-50 text-gray-900 font-sans">
-      {/* الشريط العلوي */}
       <header className="bg-white shadow-sm sticky top-0 z-10 border-b">
         <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
           <button onClick={() => { setView('store'); setOrderSuccess(false); }} className="text-2xl font-extrabold text-emerald-600">
@@ -234,7 +223,6 @@ export default function ArabicStoreApp() {
       </header>
 
       <main className="max-w-6xl mx-auto p-4 md:p-6">
-        {/* 1. واجهة المتجر */}
         {view === 'store' && (
           <div>
             <h2 className="text-xl font-bold mb-6 text-gray-800">المنتجات المتوفرة</h2>
@@ -270,3 +258,10 @@ export default function ArabicStoreApp() {
                     <div className="p-4 pt-0 flex justify-between items-center">
                       <div>
                         <span className="font-extrabold text-lg text-emerald-700">{product.price} ج.م</span>
+                        <p className="text-xs text-gray-400">المتوفر: {product.stock}</p>
+                      </div>
+                      {product.stock > 0 ? (
+                        <button
+                          onClick={() => addToCart(product)}
+                          className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-sm font-medium transition"
+                        >
