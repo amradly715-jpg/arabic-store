@@ -187,7 +187,7 @@ export default function ArabicStoreApp() {
       <header className="bg-white shadow-sm sticky top-0 z-10 border-b">
         <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
           <button onClick={() => { setView('store'); setOrderSuccess(false); }} className="text-2xl font-extrabold text-emerald-600">
-            متجري الإلكتروني
+         مؤسسة الصحابة للتجارة والتوزيع 
           </button>
           <div className="flex gap-3 items-center">
             <button onClick={() => { setView('admin'); fetchOrders(); }} className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg font-medium">
