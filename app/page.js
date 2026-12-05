@@ -409,3 +409,53 @@ export default function ArabicStoreApp() {
                 )}
 
                 {adminTab === 'orders' && (
+                  <div className="space-y-4">
+                    {orders.length === 0 ? (
+                      <p className="bg-white p-6 rounded-2xl text-center text-gray-500">لا توجد طلبات واردة حتى الآن.</p>
+                    ) : (
+                      orders.map((order) => (
+                        <div key={order.id} className="bg-white p-5 rounded-2xl shadow-sm border">
+                          <div className="flex flex-wrap justify-between items-start gap-4 border-b pb-3 mb-3">
+                            <div>
+                              <h4 className="font-bold text-lg">{order.customer_name} — <span className="text-emerald-700">{order.total_price} ج.م</span></h4>
+                              <p className="text-sm text-gray-600">📍 {order.city} - {order.address}</p>
+                              <div className="flex gap-3 mt-2">
+                                <a href={`tel:${order.phone}`} className="text-xs bg-gray-100 px-3 py-1 rounded-lg font-bold">📞 اتصال: {order.phone}</a>
+                                <a
+                                  href={`https://wa.me{order.phone.replace(/^0/, '')}?text=${encodeURIComponent(`مرحباً ${order.customer_name}، نؤكد معك طلبك من متجرنا بقيمة ${order.total_price} ج.م`)}`}
+                                  target="_blank"
+                                  className="text-xs bg-green-100 text-green-800 px-3 py-1 rounded-lg font-bold"
+                                >
+                                  💬 تأكيد واتساب
+                                </a>
+                              </div>
+                            </div>
+                            <select value={order.status} onChange={(e) => updateOrderStatus(order.id, e.target.value)} className="border rounded-xl p-2 text-sm font-bold bg-gray-50">
+                              <option value="قيد المراجعة">🟡 قيد المراجعة</option>
+                              <option value="تم التأكيد وجاري الشحن">🔵 جاري الشحن</option>
+                              <option value="تم التسليم">🟢 تم التسليم</option>
+                              <option value="ملغي">🔴 ملغي</option>
+                            </select>
+                          </div>
+                          <div className="text-sm space-y-1">
+                            <p className="font-semibold text-gray-700">المنتجات المطلوبة:</p>
+                            {order.order_items?.map((item) => (
+                              <div key={item.id} className="flex justify-between text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg">
+                                <span>{item.product_name} (×{item.quantity})</span>
+                                <span>{item.price_at_purchase * item.quantity} ج.م</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
