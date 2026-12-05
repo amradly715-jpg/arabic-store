@@ -1,14 +1,11 @@
 'use client';
-
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sZPsnKNTqA9vkQBKnK00ig_JVDVccWO';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const ADMIN_PASSWORD = 'admin123';
-
 export default function ArabicStoreApp() {
   const [view, setView] = useState<'store' | 'cart' | 'checkout' | 'admin'>('store');
   const [products, setProducts] = useState<any[]>([]);
@@ -55,10 +52,7 @@ export default function ArabicStoreApp() {
   }
 
   async function fetchOrders() {
-    const { data } = await supabase
-      .from('orders')
-      .select('*, order_items(*)')
-      .order('created_at', { ascending: false });
+    const { data } = await supabase.from('orders').select('*, order_items(*)').order('created_at', { ascending: false });
     if (data) setOrders(data);
   }
 
@@ -67,9 +61,7 @@ export default function ArabicStoreApp() {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
         if (existing.quantity >= product.stock) return prev;
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
+        return prev.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
       }
       return [...prev, { ...product, quantity: 1 }];
     });
@@ -81,8 +73,7 @@ export default function ArabicStoreApp() {
         .map((item) => {
           if (item.id === id) {
             const newQty = item.quantity + delta;
-            if (newQty > item.stock) return item;
-            return { ...item, quantity: newQty };
+            return newQty > item.stock ? item : { ...item, quantity: newQty };
           }
           return item;
         })
@@ -97,7 +88,6 @@ export default function ArabicStoreApp() {
     e.preventDefault();
     if (cart.length === 0) return;
     setSubmittingOrder(true);
-
     const { data: orderData, error: orderError } = await supabase
       .from('orders')
       .insert([{ customer_name: customerName, phone, city, address, total_price: cartTotal }])
@@ -112,18 +102,15 @@ export default function ArabicStoreApp() {
         quantity: item.quantity,
         price_at_purchase: item.price,
       }));
-
       await supabase.from('order_items').insert(itemsToInsert);
-
       for (const item of cart) {
         await supabase.rpc('decrement_stock', { row_id: item.id, count: item.quantity });
       }
-
       setCart([]);
       setOrderSuccess(true);
       fetchProducts();
     } else {
-      alert('حدث خطأ أثناء إرسال الطلب، حاول مرة أخرى.');
+      alert('حدث خطأ أثناء إرسال الطلب.');
     }
     setSubmittingOrder(false);
   };
@@ -135,9 +122,7 @@ export default function ArabicStoreApp() {
 
     if (imageFile) {
       const fileName = `${Date.now()}-${imageFile.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
-      const { data: uploadData } = await supabase.storage
-        .from('product-images')
-        .upload(fileName, imageFile);
+      const { data: uploadData } = await supabase.storage.from('product-images').upload(fileName, imageFile);
       if (uploadData) {
         const { data: publicUrlData } = supabase.storage.from('product-images').getPublicUrl(fileName);
         finalImageUrl = publicUrlData.publicUrl;
@@ -158,7 +143,6 @@ export default function ArabicStoreApp() {
     } else {
       await supabase.from('products').insert([productPayload]);
     }
-
     resetProductForm();
     fetchProducts();
     setSavingProduct(false);
@@ -205,16 +189,10 @@ export default function ArabicStoreApp() {
             متجري الإلكتروني
           </button>
           <div className="flex gap-3 items-center">
-            <button
-              onClick={() => { setView('admin'); fetchOrders(); }}
-              className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg font-medium"
-            >
+            <button onClick={() => { setView('admin'); fetchOrders(); }} className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg font-medium">
               لوحة التحكم
             </button>
-            <button
-              onClick={() => setView('cart')}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2"
-            >
+            <button onClick={() => setView('cart')} className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2">
               <span>السلة</span>
               <span className="bg-white text-emerald-700 px-2 py-0.5 rounded-full text-xs">{cartCount}</span>
             </button>
@@ -240,16 +218,10 @@ export default function ArabicStoreApp() {
                 {products.map((product) => (
                   <div key={product.id} className="bg-white rounded-2xl shadow-sm border overflow-hidden flex flex-col justify-between">
                     <div>
-                      <img
-                        src={product.image_url || 'https://placehold.co'}
-                        alt={product.name}
-                        className="w-full h-52 object-cover bg-gray-100"
-                      />
+                      <img src={product.image_url || 'https://placehold.co'} alt={product.name} className="w-full h-52 object-cover bg-gray-100" />
                       <div className="p-4">
                         {product.category && (
-                          <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md font-medium">
-                            {product.category}
-                          </span>
+                          <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md font-medium">{product.category}</span>
                         )}
                         <h3 className="font-bold text-lg mt-2">{product.name}</h3>
                         <p className="text-gray-500 text-sm mt-1 line-clamp-2">{product.description}</p>
@@ -261,7 +233,18 @@ export default function ArabicStoreApp() {
                         <p className="text-xs text-gray-400">المتوفر: {product.stock}</p>
                       </div>
                       {product.stock > 0 ? (
-                        <button
-                          onClick={() => addToCart(product)}
-                          className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-sm font-medium transition"
-                        >
+                        <button onClick={() => addToCart(product)} className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-sm font-medium">
+                          + أضف للسلة
+                        </button>
+                      ) : (
+                        <span className="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-xs font-bold">نفدت الكمية</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {view === 'cart' && (
