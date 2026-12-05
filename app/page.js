@@ -252,3 +252,4 @@ export default function ArabicStoreApp() {
           <div className="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm border">
             <h2 className="text-xl font-bold mb-6">سلة المشتريات</h2>
             {cart.length === 0 ? (
+<div className="text-center py-8">
