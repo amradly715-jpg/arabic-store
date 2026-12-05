@@ -6,24 +6,25 @@ const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sZPsnKNTqA9vkQBKnK00ig_JVDVccWO';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_PASSWORD = 'admin123';
+
 export default function ArabicStoreApp() {
-  const [view, setView] = useState<'store' | 'cart' | 'checkout' | 'admin'>('store');
-  const [products, setProducts] = useState<any[]>([]);
-  const [orders, setOrders] = useState<any[]>([]);
-  const [cart, setCart] = useState<any[]>([]);
+  const [view, setView] = useState('store');
+  const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [isAdminAuth, setIsAdminAuth] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
-  const [adminTab, setAdminTab] = useState<'products' | 'orders'>('products');
+  const [adminTab, setAdminTab] = useState('products');
 
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [stock, setStock] = useState('');
   const [category, setCategory] = useState('');
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState(null);
   const [imageUrl, setImageUrl] = useState('');
   const [savingProduct, setSavingProduct] = useState(false);
 
@@ -56,7 +57,7 @@ export default function ArabicStoreApp() {
     if (data) setOrders(data);
   }
 
-  const addToCart = (product: any) => {
+  const addToCart = (product) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -67,7 +68,7 @@ export default function ArabicStoreApp() {
     });
   };
 
-  const updateCartQty = (id: string, delta: number) => {
+  const updateCartQty = (id, delta) => {
     setCart((prev) =>
       prev
         .map((item) => {
@@ -84,7 +85,7 @@ export default function ArabicStoreApp() {
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const handleCheckout = async (e: React.FormEvent) => {
+  const handleCheckout = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return;
     setSubmittingOrder(true);
@@ -115,7 +116,7 @@ export default function ArabicStoreApp() {
     setSubmittingOrder(false);
   };
 
-  const handleSaveProduct = async (e: React.FormEvent) => {
+  const handleSaveProduct = async (e) => {
     e.preventDefault();
     setSavingProduct(true);
     let finalImageUrl = imageUrl;
@@ -159,7 +160,7 @@ export default function ArabicStoreApp() {
     setImageUrl('');
   };
 
-  const startEditProduct = (p: any) => {
+  const startEditProduct = (p) => {
     setEditingId(p.id);
     setName(p.name);
     setDescription(p.description || '');
@@ -170,13 +171,13 @@ export default function ArabicStoreApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const deleteProduct = async (id: string) => {
+  const deleteProduct = async (id) => {
     if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
     await supabase.from('products').delete().eq('id', id);
     fetchProducts();
   };
 
-  const updateOrderStatus = async (orderId: string, newStatus: string) => {
+  const updateOrderStatus = async (orderId, newStatus) => {
     await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
     fetchOrders();
   };
@@ -248,3 +249,6 @@ export default function ArabicStoreApp() {
         )}
 
         {view === 'cart' && (
+          <div className="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm border">
+            <h2 className="text-xl font-bold mb-6">سلة المشتريات</h2>
+            {cart.length === 0 ? (
