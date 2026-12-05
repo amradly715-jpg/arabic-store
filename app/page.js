@@ -252,4 +252,160 @@ export default function ArabicStoreApp() {
           <div className="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm border">
             <h2 className="text-xl font-bold mb-6">سلة المشتريات</h2>
             {cart.length === 0 ? (
-<div className="text-center py-8">
+                            <div className="text-center py-8">
+                <p className="text-gray-500 mb-4">سلة مشترياتك فارغة حالياً</p>
+                <button onClick={() => setView('store')} className="bg-emerald-600 text-white px-5 py-2 rounded-lg">تصفح المنتجات</button>
+              </div>
+            ) : (
+              <div>
+                <div className="space-y-4">
+                  {cart.map((item) => (
+                    <div key={item.id} className="flex justify-between items-center border-b pb-4">
+                      <div>
+                        <h4 className="font-bold">{item.name}</h4>
+                        <p className="text-sm text-emerald-700 font-semibold">{item.price} ج.م</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button onClick={() => updateCartQty(item.id, -1)} className="w-8 h-8 bg-gray-100 rounded-lg font-bold">-</button>
+                        <span className="font-bold">{item.quantity}</span>
+                        <button onClick={() => updateCartQty(item.id, 1)} className="w-8 h-8 bg-gray-100 rounded-lg font-bold">+</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-6 flex justify-between items-center text-lg font-extrabold">
+                  <span>الإجمالي الكلي:</span>
+                  <span className="text-emerald-700">{cartTotal} ج.م</span>
+                </div>
+                <button onClick={() => setView('checkout')} className="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-lg">
+                  متابعة لإتمام الطلب
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {view === 'checkout' && (
+          <div className="max-w-lg mx-auto bg-white p-6 rounded-2xl shadow-sm border">
+            {orderSuccess ? (
+              <div className="text-center py-8">
+                <div className="text-5xl mb-4">✅</div>
+                <h2 className="text-2xl font-bold text-emerald-700 mb-2">تم استلام طلبك بنجاح!</h2>
+                <p className="text-gray-600 mb-6">سنتواصل معك هاتفياً لتأكيد الطلب. الدفع نقداً عند الاستلام.</p>
+                <button onClick={() => { setView('store'); setOrderSuccess(false); }} className="bg-gray-900 text-white px-6 py-2.5 rounded-xl">
+                  العودة للمتجر
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleCheckout} className="space-y-4">
+                <h2 className="text-xl font-bold mb-2">بيانات التوصيل (الدفع عند الاستلام)</h2>
+                <div className="bg-amber-50 border border-amber-200 p-3 rounded-xl text-sm text-amber-800 font-medium">
+                  💵 طريقة الدفع: الدفع نقداً عند استلام الطلب ({cartTotal} ج.م)
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">الاسم بالكامل *</label>
+                  <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="w-full border rounded-xl p-2.5" placeholder="مثال: أحمد محمد" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">رقم الهاتف (يفضل واتساب) *</label>
+                  <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full border rounded-xl p-2.5" placeholder="010xxxxxxxx" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">المحافظة / المدينة *</label>
+                  <input required value={city} onChange={(e) => setCity(e.target.value)} className="w-full border rounded-xl p-2.5" placeholder="مثال: القاهرة" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">العنوان بالتفصيل *</label>
+                  <textarea required value={address} onChange={(e) => setAddress(e.target.value)} className="w-full border rounded-xl p-2.5" rows={3} placeholder="اسم الشارع، رقم العمارة، علامة مميزة" />
+                </div>
+                <button disabled={submittingOrder} type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-lg">
+                  {submittingOrder ? 'جاري تأكيد الطلب...' : 'تأكيد الطلب الآن'}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+
+        {view === 'admin' && (
+          <div>
+            {!isAdminAuth ? (
+              <div className="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border mt-10">
+                <h2 className="text-xl font-bold mb-4">دخول لوحة التحكم</h2>
+                <input
+                  type="password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="أدخل كلمة المرور (الافتراضية: admin123)"
+                  className="w-full border rounded-xl p-3 mb-4"
+                />
+                <button
+                  onClick={() => {
+                    if (passwordInput === ADMIN_PASSWORD) {
+                      setIsAdminAuth(true);
+                      fetchOrders();
+                    } else {
+                      alert('كلمة المرور غير صحيحة!');
+                    }
+                  }}
+                  className="w-full bg-gray-900 text-white py-2.5 rounded-xl font-bold"
+                >
+                  دخول
+                </button>
+              </div>
+            ) : (
+              <div>
+                <div className="flex gap-3 mb-6">
+                  <button onClick={() => setAdminTab('products')} className={`px-5 py-2.5 rounded-xl font-bold ${adminTab === 'products' ? 'bg-emerald-600 text-white' : 'bg-white border'}`}>
+                    إدارة المنتجات والمخزون ({products.length})
+                  </button>
+                  <button onClick={() => { setAdminTab('orders'); fetchOrders(); }} className={`px-5 py-2.5 rounded-xl font-bold ${adminTab === 'orders' ? 'bg-emerald-600 text-white' : 'bg-white border'}`}>
+                    طلبات العملاء ({orders.length})
+                  </button>
+                </div>
+
+                {adminTab === 'products' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <form onSubmit={handleSaveProduct} className="bg-white p-5 rounded-2xl shadow-sm border space-y-3 h-fit">
+                      <h3 className="font-bold text-lg">{editingId ? 'تعديل المنتج' : 'إضافة منتج جديد'}</h3>
+                      <input required placeholder="اسم المنتج *" value={name} onChange={(e) => setName(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
+                      <textarea placeholder="وصف المنتج" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" rows={2} />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input required type="number" placeholder="السعر (ج.م) *" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
+                        <input required type="number" placeholder="الكمية بالمخزون *" value={stock} onChange={(e) => setStock(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
+                      </div>
+                      <input placeholder="التصنيف (اختياري)" value={category} onChange={(e) => setCategory(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
+                      <div>
+                        <label className="block text-xs text-gray-500 mb-1">صورة المنتج (من هاتفك):</label>
+                        <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="w-full text-sm" />
+                      </div>
+                      <div className="flex gap-2 pt-2">
+                        <button disabled={savingProduct} type="submit" className="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-sm">
+                          {savingProduct ? 'جاري الحفظ...' : editingId ? 'حفظ التعديلات' : 'إضافة المنتج'}
+                        </button>
+                        {editingId && (
+                          <button type="button" onClick={resetProductForm} className="bg-gray-200 px-4 rounded-xl text-sm">إلغاء</button>
+                        )}
+                      </div>
+                    </form>
+
+                    <div className="lg:col-span-2 space-y-3">
+                      {products.map((p) => (
+                        <div key={p.id} className="bg-white p-4 rounded-2xl shadow-sm border flex justify-between items-center gap-4">
+                          <div className="flex items-center gap-3">
+                            <img src={p.image_url || 'https://placehold.co'} alt={p.name} className="w-16 h-16 rounded-xl object-cover bg-gray-100" />
+                            <div>
+                              <h4 className="font-bold">{p.name}</h4>
+                              <p className="text-sm text-emerald-700 font-bold">{p.price} ج.م • <span className="text-gray-600">المخزون: {p.stock}</span></p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <button onClick={() => startEditProduct(p)} className="bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-bold">تعديل</button>
+                            <button onClick={() => deleteProduct(p.id)} className="bg-red-50 text-red-700 px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {adminTab === 'orders' && (
